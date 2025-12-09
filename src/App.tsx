@@ -22,6 +22,7 @@ import {
   addDoc,
   serverTimestamp,
 } from "firebase/firestore";
+import { Analytics } from "@vercel/analytics/react";
 
 // --- TUS CLAVES REALES DE FIREBASE ---
 const firebaseConfig = {
@@ -43,14 +44,14 @@ const COLLECTION_NAME = "respuestas_encuesta";
 
 export default function App() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState<any>({});
   const [showResults, setShowResults] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [currentPopup, setCurrentPopup] = useState(0);
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
+  const [submitError, setSubmitError] = useState<any>(null);
 
   // Autenticación Anónima
   useEffect(() => {
@@ -123,7 +124,7 @@ export default function App() {
     const hasCar =
       answers.vehicles?.includes("car_gas") ||
       answers.vehicles?.includes("car_electric");
-    const hasOtherVehicle = answers.vehicles?.some((v) =>
+    const hasOtherVehicle = answers.vehicles?.some((v: any) =>
       ["moto_gas", "moto_electric", "bike", "ebike", "scooter"].includes(v)
     );
     const hasNoVehicle = answers.vehicles?.includes("none");
@@ -527,16 +528,16 @@ export default function App() {
   const currentQuestion = visibleQuestions[currentStep];
   const progress = ((currentStep + 1) / visibleQuestions.length) * 100;
 
-  const handleAnswer = (value) => {
+  const handleAnswer = (value: any) => {
     setAnswers({ ...answers, [currentQuestion.id]: value });
   };
 
-  const handleMultipleAnswer = (optionValue, maxSelections) => {
+  const handleMultipleAnswer = (optionValue: any, maxSelections: any) => {
     const currentSelected = answers[currentQuestion.id] || [];
     let newSelected;
 
     if (currentSelected.includes(optionValue)) {
-      newSelected = currentSelected.filter((v) => v !== optionValue);
+      newSelected = currentSelected.filter((v: any) => v !== optionValue);
     } else {
       if (maxSelections && currentSelected.length >= maxSelections) {
         return; // No permitir más selecciones
@@ -546,10 +547,10 @@ export default function App() {
     handleAnswer(newSelected);
   };
 
-  const handleRankingAnswer = (optionValue) => {
+  const handleRankingAnswer = (optionValue: any) => {
     const currentSelected = answers[currentQuestion.id] || [];
     if (currentSelected.includes(optionValue)) {
-      handleAnswer(currentSelected.filter((v) => v !== optionValue));
+      handleAnswer(currentSelected.filter((v: any) => v !== optionValue));
     } else {
       handleAnswer([...currentSelected, optionValue]);
     }
@@ -612,7 +613,7 @@ export default function App() {
     }
 
     if (currentQuestion.type === "ranking") {
-      return answer && answer.length === currentQuestion.options.length;
+      return answer && answer.length === currentQuestion?.options?.length;
     }
 
     return answer !== undefined && answer !== null && answer !== "";
@@ -623,8 +624,10 @@ export default function App() {
 
   if (showResults) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-6 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8 text-center">
+      <>
+        <Analytics />
+        <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-6 flex items-center justify-center">
+          <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
           <h2 className="text-3xl font-bold text-gray-800 mb-4">
             Encuesta finalizada
@@ -652,13 +655,16 @@ export default function App() {
           </button>
         </div>
       </div>
+      </>
     );
   }
 
   if (currentQuestion?.type === "intro") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
+      <>
+        <Analytics />
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6 flex items-center justify-center">
+          <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
           <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">
             {currentQuestion.title}
           </h1>
@@ -674,13 +680,16 @@ export default function App() {
           </button>
         </div>
       </div>
+      </>
     );
   }
 
   if (currentQuestion?.type === "final") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-6 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
+      <>
+        <Analytics />
+        <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-6 flex items-center justify-center">
+          <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
           <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-gray-800 mb-4 text-center">
             {currentQuestion.title}
@@ -715,13 +724,16 @@ export default function App() {
           </button>
         </div>
       </div>
+      </>
     );
   }
 
   if (currentQuestion?.type === "raffle") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 p-6 flex items-center justify-center">
-        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
+      <>
+        <Analytics />
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 p-6 flex items-center justify-center">
+          <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
           <div className="text-center mb-6">
             <Gift className="w-16 h-16 text-purple-600 mx-auto mb-4" />
             <h1 className="text-2xl font-bold text-gray-800 mb-2">
@@ -861,11 +873,14 @@ export default function App() {
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6 relative overflow-hidden font-sans">
+    <>
+      <Analytics />
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-6 relative overflow-hidden font-sans">
       {showPopup && (
         <div
           className="fixed z-50 animate-fade-in-down cursor-pointer left-1/2 -translate-x-1/2 w-full max-w-xs px-4"
@@ -955,7 +970,7 @@ export default function App() {
           {/* Renders de preguntas: Estilos refinados */}
           {currentQuestion?.type === "single" && (
             <div className="space-y-3">
-              {currentQuestion.options.map((option) => (
+              {currentQuestion?.options?.map((option: any) => (
                 <label
                   key={option.value}
                   className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all hover:shadow-sm ${
@@ -985,7 +1000,7 @@ export default function App() {
 
           {currentQuestion?.type === "multiple" && (
             <div className="space-y-3">
-              {currentQuestion.options.map((option) => {
+              {currentQuestion?.options?.map((option: any) => {
                 const selected = answers[currentQuestion.id] || [];
                 const isSelected = selected.includes(option.value);
                 return (
@@ -1050,9 +1065,9 @@ export default function App() {
           {currentQuestion?.type === "ranking" && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2 mb-6 min-h-[40px]">
-                {(answers[currentQuestion.id] || []).map((val, idx) => {
-                  const opt = currentQuestion.options.find(
-                    (o) => o.value === val
+                {(answers[currentQuestion.id] || []).map((val: any, idx: any) => {
+                  const opt = currentQuestion?.options?.find(
+                    (o: any) => o.value === val
                   );
                   return (
                     <span
@@ -1081,7 +1096,7 @@ export default function App() {
 
               <div className="h-px bg-gray-100 my-4" />
 
-              {currentQuestion.options.map((option) => {
+              {currentQuestion?.options?.map((option: any) => {
                 const isSelected = (answers[currentQuestion.id] || []).includes(
                   option.value
                 );
@@ -1142,5 +1157,6 @@ export default function App() {
         </div>
       </div>
     </div>
+    </>
   );
 }
